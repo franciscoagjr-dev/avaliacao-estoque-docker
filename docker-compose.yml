@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    container_name: estoque_ti_web
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_NAME: db_estoque_ti
+      DB_USER: root
+      DB_PASS: root
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: estoque_ti_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_estoque_ti
+    ports:
+      - "3306:3306"
+    volumes:
+      - estoque_mysql_data:/var/lib/mysql
+      - ./banco.sql:/docker-entrypoint-initdb.d/banco.sql:ro
+    restart: unless-stopped
+
+volumes:
+  estoque_mysql_data:
